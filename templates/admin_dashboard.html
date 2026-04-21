@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — Lila Heritage{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+
+  <!-- HERO -->
+  <div class="page-hero">
+    <div class="container" style="padding:0 24px;">
+      <h1>Admin Dashboard</h1>
+      <p>Manage heritage sites and review submitted reports</p>
+    </div>
+  </div>
+
+  <div class="container" style="padding-left:24px; padding-right:24px;">
+
+    <!-- STATS -->
+    <div class="stats-row" style="margin-top:28px;">
+      <div class="stat-card">
+        <div class="stat-num">{{ sites|length }}</div>
+        <div class="stat-label">Heritage Sites</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">{{ reports|length }}</div>
+        <div class="stat-label">Total Reports</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">{{ reports|selectattr('status','equalto','Pending')|list|length }}</div>
+        <div class="stat-label">Pending Review</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">{{ reports|selectattr('status','equalto','Approved')|list|length }}</div>
+        <div class="stat-label">Approved</div>
+      </div>
+    </div>
+
+    <!-- ── SITES TABLE ────────────────────────────────────────── -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Heritage Sites</h2>
+        <a href="/add_site" class="btn btn-primary btn-sm">+ Add Site</a>
+      </div>
+
+      {% if sites %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Site Name</th>
+              <th>Risk Level</th>
+              <th>Coordinates</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for site in sites %}
+            <tr>
+              <td style="color:var(--muted); font-size:13px;">{{ site['id'] }}</td>
+              <td><strong>{{ site['name'] }}</strong></td>
+              <td>
+                <span class="badge badge-{{ site['risk_level']|lower }}">
+                  {{ site['risk_level'] }}
+                </span>
+              </td>
+              <td style="font-size:12px; font-family:monospace; color:var(--muted);">
+                {{ site['latitude'] }}, {{ site['longitude'] }}
+              </td>
+              <td>
+                <a href="/edit_site/{{ site['id'] }}" class="btn btn-outline btn-sm">Edit</a>
+                <a href="/delete_site/{{ site['id'] }}"
+                   class="btn btn-danger btn-sm"
+                   onclick="return confirm('Delete {{ site['name'] }}? This cannot be undone.')">
+                   Delete
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <span class="icon">🗺</span>
+        No sites added yet. <a href="/add_site">Add your first site →</a>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- ── REPORTS TABLE ──────────────────────────────────────── -->
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Submitted Reports</h2>
+      </div>
+
+      {% if reports %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Site</th>
+              <th>Reporter</th>
+              <th>Report</th>
+              <th>Photo</th>
+              <th>Status</th>
+              <th>Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in reports %}
+            <tr>
+              <td><strong>{{ r['site_name'] }}</strong></td>
+              <td style="font-size:13px;">{{ r['username'] }}</td>
+              <td style="max-width:220px; font-size:13px; color:var(--muted);">
+                {{ r['report_text'][:100] }}{% if r['report_text']|length > 100 %}…{% endif %}
+              </td>
+              <td>
+                {% if r['image'] %}
+                  <img src="{{ url_for('static', filename='uploads/' + r['image']) }}"
+                       class="preview-img" alt="Report image">
+                {% else %}
+                  <span style="font-size:12px; color:var(--muted);">—</span>
+                {% endif %}
+              </td>
+              <td>
+                <span class="badge badge-{{ r['status']|lower }}">{{ r['status'] }}</span>
+              </td>
+              <td style="font-size:12px; color:var(--muted); white-space:nowrap;">
+                {{ r['date_submitted'] }}
+              </td>
+              <td>
+                <form action="/update_report" method="POST" style="display:inline;">
+                  <input type="hidden" name="report_id" value="{{ r['id'] }}">
+                  <input type="hidden" name="status" value="Approved">
+                  <button class="btn btn-success btn-sm">✓ Approve</button>
+                </form>
+                <form action="/update_report" method="POST" style="display:inline; margin-left:4px;">
+                  <input type="hidden" name="report_id" value="{{ r['id'] }}">
+                  <input type="hidden" name="status" value="Rejected">
+                  <button class="btn btn-danger btn-sm">✕ Reject</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <span class="icon">📋</span>
+        No reports submitted yet.
+      </div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}

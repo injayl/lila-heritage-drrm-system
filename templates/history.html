@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}My Reports — Lila Heritage{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+
+  <div class="page-hero">
+    <div class="container" style="padding:0 24px;">
+      <h1>My Report History</h1>
+      <p>All reports you've submitted across heritage sites</p>
+    </div>
+  </div>
+
+  <div class="container" style="padding:28px 24px;">
+
+    {% if reports %}
+    <div class="card">
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Site</th>
+              <th>Report</th>
+              <th>Photo</th>
+              <th>Status</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in reports %}
+            <tr>
+              <td><strong>{{ r[3] }}</strong></td>
+              <td style="font-size:13px; color:var(--muted); max-width:280px;">
+                {{ r[0][:120] }}{% if r[0]|length > 120 %}…{% endif %}
+              </td>
+              <td>
+                {% if r[4] %}
+                  <img src="{{ url_for('static', filename='uploads/' + r[4]) }}" class="preview-img" alt="Report image">
+                {% else %}
+                  <span style="font-size:12px; color:var(--muted);">—</span>
+                {% endif %}
+              </td>
+              <td><span class="badge badge-{{ r[1]|lower }}">{{ r[1] }}</span></td>
+              <td style="font-size:12px; color:var(--muted);">{{ r[2] }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {% else %}
+    <div class="card">
+      <div class="empty-state">
+        <span class="icon">📋</span>
+        <p>You haven't submitted any reports yet.</p>
+        <a href="/" class="btn btn-primary">Browse Heritage Sites</a>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}

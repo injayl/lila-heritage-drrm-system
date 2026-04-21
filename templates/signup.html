@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sign Up — Lila Heritage Sites</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+<body>
+
+<div class="auth-wrap">
+  <div class="auth-card">
+
+    <div class="auth-logo">
+      <span class="icon">🌿</span>
+      <h2>Create Account</h2>
+      <p>Join the Lila Heritage community</p>
+    </div>
+
+    {% if error %}
+    <div class="auth-error">{{ error }}</div>
+    {% endif %}
+
+    <form action="/signup" method="POST">
+
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" placeholder="Your name" required>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email <span style="font-size:11px; color:#aaa; font-weight:400;">(Gmail only)</span></label>
+        <input type="email" id="email" name="email" placeholder="you@gmail.com" required>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="Create a password" required>
+      </div>
+
+      <button type="submit" class="auth-submit">Create Account</button>
+    </form>
+
+    <div class="auth-footer">
+      Already have an account? <a href="/login">Sign in →</a>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>

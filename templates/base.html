@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Lila Heritage Sites{% endblock %}</title>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+</head>
+
+<body>
+
+<!-- ── HEADER ──────────────────────────────────────────────────── -->
+<div class="header">
+
+  <div class="header-left">🌿 Lila Heritage Sites</div>
+
+  <div class="header-right">
+
+    {% block header_controls %}{% endblock %}
+
+    <div class="menu-container">
+      <button class="menu-btn" onclick="toggleMenu(event)" aria-label="Menu">☰</button>
+
+      <div id="headerDropdown" class="dropdown-menu">
+
+        {% if session.get("user_id") %}
+        <div class="user-greeting">
+          <strong>{{ session.get("username") }}</strong>
+          {% if session.get("role") == "admin" %}
+          <span class="admin-chip">Admin</span>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        {% if session.get("role") == "admin" %}
+          <a href="/admin">⚙ Admin Dashboard</a>
+          <a href="/logout" class="danger">↩ Logout</a>
+
+        {% elif session.get("user_id") %}
+          <a href="/history">📜 My Reports</a>
+          <a href="/logout" class="danger">↩ Logout</a>
+
+        {% else %}
+          <a href="/login">🔑 Login</a>
+          <a href="/signup">✦ Sign Up</a>
+        {% endif %}
+
+        <hr>
+        <a href="/emergency">🚨 Emergency Contacts</a>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── PAGE CONTENT ─────────────────────────────────────────────── -->
+{% block content %}{% endblock %}
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+function toggleMenu(e) {
+  e.stopPropagation();
+  const d = document.getElementById("headerDropdown");
+  d.style.display = (d.style.display === "block") ? "none" : "block";
+}
+document.addEventListener("click", function() {
+  const d = document.getElementById("headerDropdown");
+  if (d) d.style.display = "none";
+});
+</script>
+
+{% block scripts %}{% endblock %}
+
+</body>
+</html>

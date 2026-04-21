@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Report Submitted — Lila Heritage{% endblock %}
+
+{% block content %}
+<div class="page-wrapper" style="display:flex; align-items:center; justify-content:center; min-height:calc(100vh - 62px);">
+  <div style="text-align:center; padding:40px 24px; max-width:460px; width:100%;">
+
+    <div style="font-size:56px; margin-bottom:16px;">✅</div>
+    <h2 style="color:var(--forest); font-size:26px;">Report Submitted!</h2>
+    <p style="color:var(--muted); line-height:1.7; margin-bottom:28px;">
+      Thank you for helping monitor Lila's heritage sites.<br>
+      Your report has been received and will be reviewed shortly.
+    </p>
+
+    <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+      <a href="/" class="btn btn-primary">Back to Map</a>
+      <a href="/history" class="btn btn-outline">View My Reports</a>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

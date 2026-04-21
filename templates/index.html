@@ -1,35 +1,151 @@
 <!DOCTYPE html>
-<html>s
+<html lang="en">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lila Heritage Sites — Map</title>
 
-<title>Lila Heritage Map</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
 
-<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+  <style>
+    body { margin: 0; overflow: hidden; }
 
-<style>
-#map{
-height:90vh;
-}
-</style>
+    #map { height: calc(100vh - 62px); margin-top: 62px; }
 
+    /* map toolbar */
+    .map-toolbar {
+      position: absolute;
+      top: 74px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: white;
+      padding: 8px 12px;
+      border-radius: 30px;
+      box-shadow: 0 4px 20px rgba(0,0,0,.15);
+      border: 1px solid var(--border);
+    }
+
+    .map-toolbar input {
+      border: none;
+      outline: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      width: 160px;
+      color: var(--ink);
+    }
+
+    .map-toolbar select {
+      border: none;
+      outline: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      color: var(--ink);
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .toolbar-divider { width: 1px; height: 18px; background: var(--border); }
+
+    /* legend */
+    .legend { bottom: 16px; left: 16px; }
+  </style>
 </head>
 
 <body>
 
-<h2>Lila Bohol Heritage Sites</h2>
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">🌿 Lila Heritage Sites</div>
 
+  <div class="header-right">
+    <button id="toggleRoute" class="ctrl-btn">Show Route</button>
+
+    <div class="menu-container">
+      <button class="menu-btn" onclick="toggleMenu(event)">☰</button>
+
+      <div id="headerDropdown" class="dropdown-menu">
+
+        {% if session.get("user_id") %}
+        <div class="user-greeting">
+          <strong>{{ session.get("username") }}</strong>
+          {% if session.get("role") == "admin" %}
+          <span class="admin-chip">Admin</span>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        {% if session.get("role") == "admin" %}
+          <a href="/admin">⚙ Admin Dashboard</a>
+          <a href="/logout" class="danger">↩ Logout</a>
+
+        {% elif session.get("user_id") %}
+          <a href="/history">📜 My Reports</a>
+          <a href="/logout" class="danger">↩ Logout</a>
+
+        {% else %}
+          <a href="/login">🔑 Login</a>
+          <a href="/signup">✦ Sign Up</a>
+        {% endif %}
+
+        <hr>
+        <a href="/emergency">🚨 Emergency Contacts</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SEARCH / FILTER TOOLBAR -->
+<div class="map-toolbar">
+  🔍 <input id="searchBox" type="text" placeholder="Search sites…">
+  <div class="toolbar-divider"></div>
+  <select id="riskFilter">
+    <option value="All">All Risks</option>
+    <option value="High">🔴 High</option>
+    <option value="Medium">🟠 Medium</option>
+    <option value="Low">🟢 Low</option>
+  </select>
+</div>
+
+<!-- MAP -->
 <div id="map"></div>
+
+<!-- LEGEND -->
+<div class="legend">
+  <div class="legend-title">Risk Level</div>
+  <div class="legend-row"><div class="legend-dot" style="background:#e74c3c"></div> High</div>
+  <div class="legend-row"><div class="legend-dot" style="background:#e67e22"></div> Medium</div>
+  <div class="legend-row"><div class="legend-dot" style="background:#27ae60"></div> Low</div>
+  <div class="legend-row" style="margin-top:8px">
+    <div style="width:22px;height:3px;background:#52b788;border-top:2px dashed #52b788;"></div>
+    &nbsp;Municipality
+  </div>
+</div>
 
 <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
 
 <script>
+  window.sitesData  = {{ sites  | tojson }};
+  window.reportsData = {{ reports | tojson }};
+  window.userRole   = "{{ role }}";
+</script>
 
-var map = L.map('map').setView([9.5900,124.0950],14);
+<script src="/static/js/map.js"></script>
 
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
-attribution:'OpenStreetMap'
-}).addTo(map);
-
+<script>
+function toggleMenu(e) {
+  e.stopPropagation();
+  const d = document.getElementById("headerDropdown");
+  d.style.display = (d.style.display === "block") ? "none" : "block";
+}
+document.addEventListener("click", () => {
+  const d = document.getElementById("headerDropdown");
+  if (d) d.style.display = "none";
+});
 </script>
 
 </body>

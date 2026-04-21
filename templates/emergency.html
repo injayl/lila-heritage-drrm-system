@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Emergency Contacts — Lila Heritage{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+
+  <div class="page-hero" style="background:#7b1c1c;">
+    <div class="container" style="padding:0 24px;">
+      <a href="/" class="back-link" style="color:rgba(255,255,255,.7); margin-bottom:10px;">← Back to Map</a>
+      <h1 style="color:#ffcdd2;">🚨 Emergency Contacts</h1>
+      <p style="color:rgba(255,255,255,.65);">Lila, Bohol — Emergency Hotlines</p>
+    </div>
+  </div>
+
+  <div class="container-sm" style="padding:28px 24px;">
+    <div class="card">
+
+      {% set contacts = [
+        ("🚔 Police Station",  ["0998-598-6425"]),
+        ("🚑 RHU Ambulance",   ["0950-925-1457"]),
+        ("🏥 RHU Health Unit", ["0935-905-8806 (TM)", "0998-454-0663 (SMART)"]),
+        ("🛡 LDRRM / LEMRU",   ["0965-182-8890"]),
+        ("🔥 Fire Station",    ["0926-036-3295"])
+      ] %}
+
+      {% for label, numbers in contacts %}
+      <div style="
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+        padding: 16px 0;
+        border-bottom: 1px solid var(--border);
+      ">
+        <div style="min-width:180px;">
+          <div style="font-weight:600; color:var(--forest); font-size:15px;">{{ label }}</div>
+        </div>
+        <div>
+          {% for num in numbers %}
+          <a href="tel:{{ num.split(' ')[0] }}" style="
+            display: block;
+            font-size: 16px;
+            font-weight: 600;
+            color: #c0392b;
+            text-decoration: none;
+            font-family: monospace;
+            margin-bottom: 2px;
+          ">{{ num }}</a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+
+      <div style="padding-top:16px; font-size:13px; color:var(--muted);">
+        In a life-threatening emergency, call <strong>911</strong>.
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
